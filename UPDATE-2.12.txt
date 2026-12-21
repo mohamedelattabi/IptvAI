@@ -1,0 +1,11 @@
+STREAM TV v2.12 (versionCode 32)
+Update voor versie 2.11.
+- Donker afgerond thema voor native meldingen, menu's en updatevensters.
+- Eigen compacte dialoogstijl voor ondertiteling, audio en groepen.
+- Duidelijke zoekvelden, rode selectie, rustiger lijsten met kleine statusregel.
+- Minder lege ruimte bij een korte lijst; paginaknoppen blijven beschikbaar als nodig.
+- Werkt met bestaande instellingen, bron, favorieten en handtekening.
+- Geen Supabase, server- of signingwijzigingen. Workflow blijft ongewijzigd.
+
+Pak deze ZIP rechtstreeks uit in ~/IptvAI (overschrijven toestaan).
+Bouw met de bestaande GitHub Actions workflow en test eerst de APK.

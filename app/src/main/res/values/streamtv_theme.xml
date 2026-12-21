@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Keep the Android Material dialog behavior; match our own player palette. -->
+    <style name="StreamTvTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#0E141E</item>
+        <item name="android:colorBackground">#0E141E</item>
+        <item name="android:colorAccent">#FF5369</item>
+        <item name="android:colorControlNormal">#A5AEBC</item>
+        <item name="android:colorControlHighlight">#55FF5369</item>
+        <item name="android:textColorPrimary">#F4F6FA</item>
+        <item name="android:textColorSecondary">#AEB9C9</item>
+        <item name="android:alertDialogTheme">@style/StreamTvAlert</item>
+    </style>
+    <style name="StreamTvAlert" parent="android:style/Theme.Material.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/streamtv_dialog_background</item>
+        <item name="android:colorBackground">#151E2B</item>
+        <item name="android:colorBackgroundFloating">#151E2B</item>
+        <item name="android:colorAccent">#FF5369</item>
+        <item name="android:colorControlNormal">#A5AEBC</item>
+        <item name="android:colorControlHighlight">#55FF5369</item>
+        <item name="android:textColorPrimary">#F4F6FA</item>
+        <item name="android:textColorSecondary">#AEB9C9</item>
+        <item name="android:backgroundDimAmount">0.60</item>
+    </style>
+</resources>

@@ -8,7 +8,7 @@ import org.json.*;import java.net.*;import java.io.*;import java.util.*;import j
 public class MainActivity extends Activity {
  static final int BG=0xff0e141e,PANEL=0xff1d2532,FOCUS=0xffc32142,FG=0xfff4f6fa;
  static final int MUTED=0xffaeb9ca,ACCENT=0xffff516b,OUTLINE=0xff334052;
- static final String VERSION="2.11";
+ static final String VERSION="2.12";
  private CatalogCache catalogCache;
  private final HashSet<String> loadedKinds=new HashSet<>();
  private View homeMenuButton,homeHeroButton;
