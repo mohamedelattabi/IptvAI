@@ -1,0 +1,58 @@
+STREAM TV 2.9 — bestaande v2.8 met ondertekende APK vereist
+================================================================
+
+Nieuw:
+- Groepsbeheer met zoekveld, filters Alles/Zichtbaar/Verborgen/Home, paginaknoppen,
+  selecteerbare rijen en acties om groepen te tonen, verbergen, vast te pinnen,
+  naar boven/onder te verplaatsen of te sorteren. Bulk tonen/verbergen werkt op de
+  gefilterde resultaten en vraagt eerst om bevestiging.
+- Rubrieken op Home toevoegen/verwijderen door één groep te kiezen.
+- Onder Audio / CC twee aparte taalkeuzelijsten, Nederlands en Engels eerst,
+  duidelijke taalnamen, zoeken, paginaknoppen, automatische keuze en CC uit.
+  Taalvoorkeur wordt lokaal onthouden en gebruikt bij volgende streams als
+  de gekozen taal beschikbaar is. Er worden geen nieuwe ondertitels gedownload.
+- Voor Live TV: automatische herverbinding bij stream-einde, fout of langdurig
+  bufferen; maximaal vier pogingen per onstabiele periode met oplopende wachttijd.
+  Na 45 seconden stabiel afspelen wordt de teller gereset. Handmatige knop
+  Herverbinden in de speler. Een bewuste pauze en verlies van audiofocus worden
+  niet automatisch genegeerd. Geen herverbinden op de achtergrond.
+- Android 12 startup-fix behouden (decor view / WindowInsetsController).
+- App-versie 2.9, versionCode 29. Zelfde pakket en dezelfde release-signingconfig.
+- Bestaande updatefunctie, Xtream-bron, favorieten en geschiedenis blijven.
+- Geen Supabase, klantbeheer of externe configuratie in deze versie.
+
+INSTALLEREN (Termux, bestaande IptvAI checkout)
+Download het ZIP-bestand naar Download en voer uit:
+    cd ~/IptvAI &&
+    unzip -o ~/storage/downloads/STREAM-TV-v2.9-update.zip &&
+    git add app/build.gradle app/src/main/java/be/streamtv/player/MainActivity.java app/src/main/java/be/streamtv/player/TvDialogs.java app/src/main/java/be/streamtv/player/LiveRecovery.java UPDATE-2.9.txt &&
+    git commit -m "STREAM TV 2.9 TV navigation and live recovery" &&
+    git push
+
+De workflow en secrets uit v2.8 worden niet gewijzigd. Controleer:
+    gh run list --limit 3
+Na groene build van deze commit:
+    RUN_ID=$(gh run list --commit "$(git rev-parse HEAD)" --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+    test -n "$RUN_ID" && gh run download "$RUN_ID" -n STREAM-TV-APK -D ~/storage/downloads/STREAM-TV-v2.9
+Test eerst met het lokaal gedownloade APK-bestand, desgewenst met adb install -r.
+
+TESTCHECKLIST
+1. Open op Android en Android TV, controleer v2.9 en fullscreen.
+2. Test groepen (zoeken/filteren, meerdere verbergen, tonen, vastpinnen, sorteren).
+3. Test een film of serie met meerdere audiotalen en ondertitels.
+4. Test live-TV, laat een stream bufferen/onderbreken, test bewuste pauze en
+   Herverbinden. Bedien met de afstandsbediening en controleer focus.
+5. Controleer dat login, favorieten en kijkgeschiedenis behouden blijven.
+
+PUBLICEREN NA TESTEN
+    gh release create 2.9 ~/storage/downloads/STREAM-TV-v2.9/STREAM-TV.apk --target "$(git rev-parse HEAD)" --title "STREAM TV 2.9" --notes "Sneller groepsbeheer, taalkeuze, en live-TV herstel." --latest
+
+De app op TV met de ondertekende v2.8 controleert bij de eerstvolgende appstart
+op een publieke GitHub-release. Kies installeren en bevestig Android's melding.
+Zolang je dezelfde keystore houdt, is geen herinstallatie nodig. Android kan
+externe installatie alsnog blokkeren door apparaatinstellingen of firmware.
+De fix kan problemen op de providerserver of internetverbinding niet uitsluiten.
+
+Validatie: Java-syntax gecontroleerd en de retry-logica getest met gesimuleerde
+spelertoestanden (bufferen, pauze, ended, achtergrond, retries, handmatig herstel).
+Een echte Gradle-build en Android/TV-test moeten via GitHub en je toestel gebeuren.
