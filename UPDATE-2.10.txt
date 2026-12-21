@@ -1,0 +1,59 @@
+STREAM TV 2.10 — update voor bestaande, ondertekende v2.9
+=========================================================
+- Catalogus wordt per soort lokaal opgeslagen na een succesvolle synchronisatie.
+  Live TV, series en films behouden hun eigen compacte, private cache. Een cache
+  jonger dan twaalf uur wordt bij opstarten hergebruikt zonder catalogusaanvragen.
+  Oudere caches worden eerst geopend en daarna op de achtergrond vernieuwd.
+  Handmatig Vernieuwen haalt de actuele catalogus op. Bij serverproblemen blijft
+  de bestaande inhoud zichtbaar met de foutmelding; een eerste succesvolle
+  ophaling blijft noodzakelijk. Cache wordt gewist bij verandering van Xtream-bron.
+  Het cachebestand bevat geen stream-URL's met Xtream-inloggegevens; die worden
+  bij openen opgebouwd vanuit de lokaal ingestelde bron. Cache bevat wel de
+  catalogusmetadata van de provider en blijft privé op het toestel.
+- D-pad: omhoog en omlaag gaan direct tussen rijen, naar de kaart helemaal links
+  (of Alles bekijken als de rij leeg is). Vanaf de bovenste rij ga je omhoog naar
+  Kijk live / Verder kijken. Van daaruit omhoog naar Menu. Binnen een rij blijven
+  links/rechts werken. Alles bekijken is ook bereikbaar links vanaf de eerste
+  kaart of rechts vanaf de laatste kaart. Focus wordt hersteld bij een hertekening
+  van Home, bijvoorbeeld bij laden van de catalogus.
+- De extra Info-knop is verwijderd uit de grote kaart bovenaan Home. Details van
+  films en series blijven bereikbaar vanuit hun catalogus.
+- De bestaande functies in v2.9, updatefunctie, Xtream-login, favorieten,
+  taalvoorkeuren, live-herverbinding en vaste handtekening blijven behouden.
+- Geen wijziging aan GitHub workflow, secrets of Supabase. versionCode 30 en
+  versionName 2.10. Het updatepakket is geen losse installeerbare APK.
+
+UPLOAD (Termux)
+    cd ~/IptvAI &&
+    unzip -o ~/storage/downloads/STREAM-TV-v2.10-update.zip &&
+    git add app/build.gradle app/src/main/java/be/streamtv/player/MainActivity.java app/src/main/java/be/streamtv/player/CatalogCache.java app/src/main/java/be/streamtv/player/HomeNavigation.java UPDATE-2.10.txt &&
+    git commit -m "STREAM TV 2.10 faster startup and TV focus" && git push
+
+Wacht tot de nieuwe build groen is:
+    gh run list --limit 3
+Download uitsluitend het geslaagde artifact van de huidige commit. Als er geen
+succesvolle run is, stopt dit commando en wordt GEEN oudere APK gedownload.
+    cd ~/IptvAI
+    RUN_ID=$(gh run list --commit "$(git rev-parse HEAD)" --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+    test -n "$RUN_ID" && gh run download "$RUN_ID" -n STREAM-TV-APK -D ~/storage/downloads/STREAM-TV-v2.10
+
+TESTEN
+Open het bestand STREAM-TV.apk in de nieuwe map op je gsm (over v2.9, niet
+verwijderen) en controleer v2.10 rechtsboven. Indien de gebruiker met adb verbonden
+is, kan adb install -r ook gebruikt worden. Test eerst een volledige cataloguslaad-
+beurt en daarna herstart (geen nieuwe aanvragen bij verse cache), tijdelijk geen
+netwerk, handmatig vernieuwen, pinnen, omhoog/omlaag met TV-afstandsbediening,
+Alles bekijken en Kijk live. Als de provider niet antwoordt bij eerste gebruik,
+is er niets te cachen en moet de providerverbinding eerst worden hersteld.
+
+PUBLICEREN PAS NA TEST
+    gh release create 2.10 ~/storage/downloads/STREAM-TV-v2.10/STREAM-TV.apk --target "$(git rev-parse HEAD)" --title "STREAM TV v2.10" --notes "Sneller laden en verbeterde tv-bediening" --latest
+
+De ondertekende v2.9 controleert dan de nieuwe release op appstart of via App
+updaten. Geen herinstallatie nodig als de ondertekening ongewijzigd is en het
+toestel installatie toestaat. Als de build nog niet geslaagd is: niet publiceren.
+
+Validatie: Java-syntax, gesimuleerde navigatie van de afstandsbediening en cache-
+roundtrip, bronisolatie, TTL, beschadigde cache en versievergelijking getest.
+Simulaties gebruiken test-stand-ins, geen Android-runtime. Werkelijke Gradle-build,
+providerresponstijden en afstandsbediening op tv moeten op je toestellen getest worden.
