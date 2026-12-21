@@ -1,6 +1,45 @@
 plugins { id 'com.android.application' }
-android { namespace 'be.streamtv.player'; compileSdk 35
- defaultConfig { applicationId 'be.streamtv.player'; minSdk 23; targetSdk 34; versionCode 27; versionName '2.7' }
- compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+
+def signingPath = System.getenv('STREAMTV_KEYSTORE_PATH')
+def signingPassword = System.getenv('STREAMTV_KEYSTORE_PASSWORD')
+android {
+    namespace 'be.streamtv.player'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'be.streamtv.player'
+        minSdk 23
+        targetSdk 34
+        versionCode 28
+        versionName '2.8'
+    }
+    signingConfigs {
+        if (signingPath && signingPassword) {
+            release {
+                storeFile file(signingPath)
+                storeType 'PKCS12'
+                storePassword signingPassword
+                keyAlias 'streamtv'
+                keyPassword signingPassword
+            }
+        }
+    }
+    buildTypes {
+        release {
+            if (signingPath && signingPassword) {
+                signingConfig signingConfigs.release
+            }
+            minifyEnabled false
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
 }
-dependencies { implementation 'androidx.media3:media3-exoplayer:1.6.1'; implementation 'androidx.media3:media3-exoplayer-hls:1.6.1'; implementation 'androidx.media3:media3-exoplayer-dash:1.6.1'; implementation 'androidx.media3:media3-ui:1.6.1' }
+dependencies {
+    implementation 'androidx.media3:media3-exoplayer:1.6.1'
+    implementation 'androidx.media3:media3-exoplayer-hls:1.6.1'
+    implementation 'androidx.media3:media3-exoplayer-dash:1.6.1'
+    implementation 'androidx.media3:media3-ui:1.6.1'
+    implementation 'androidx.core:core:1.13.1'
+}

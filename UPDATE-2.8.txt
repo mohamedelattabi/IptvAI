@@ -1,0 +1,63 @@
+STREAM TV 2.8 — updatepakket voor de bestaande IptvAI-repository
+==============================================================
+
+BEVAT
+- MainActivity v2.7 behouden, versie verhoogd naar 2.8.
+- App updaten in het menu, en updatecontrole / installatietoestemming bij Instellingen.
+- Bij het openen van de app wordt de laatste publieke GitHub-release gecontroleerd.
+  Geen melding bij actief afspelen of bij een actieve live preview.
+- Eenmalige, optionele uitleg over toestemming voor het installeren van updates.
+- Controle op HTTPS-download, grootte, SHA-256 indien gepubliceerd door GitHub,
+  juiste Android-pakketnaam, hogere versionCode en dezelfde ondertekening.
+- Installatie via Android zelf: gebruikersbevestiging blijft mogelijk.
+- GitHub Actions bouwt een ondertekende release-APK uit jouw eigen keystore.
+
+GITHUB SECRETS (moeten al zijn ingesteld)
+STREAMTV_KEYSTORE_BASE64
+STREAMTV_KEYSTORE_PASSWORD
+De sleutel moet PKCS12-formaat en alias streamtv hebben. De keystore en de
+wachtwoorden blijven buiten de repository. Bewaar een veilige persoonlijke back-up.
+
+UPLOAD (TERMUX)
+Download dit ZIP-bestand naar Download.
+    cd ~/IptvAI
+    unzip -o ~/storage/downloads/STREAM-TV-v2.8-update.zip
+    git add .github/workflows/build.yml app/build.gradle app/src/main/AndroidManifest.xml app/src/main/java/be/streamtv/player/MainActivity.java app/src/main/java/be/streamtv/player/AppUpdater.java app/src/main/java/be/streamtv/player/UpdateVersion.java app/src/main/java/be/streamtv/player/UpdateFileProvider.java app/src/main/res/xml/update_paths.xml UPDATE-2.8.txt
+    git commit -m "STREAM TV 2.8 signed in-app updates"
+    git push
+
+BOUW EN TEST
+Wacht totdat GitHub Actions groen is.
+    gh run list --workflow build.yml --branch main --limit 5
+Gebruik de juiste succesvolle run-ID uit de lijst.
+    mkdir -p ~/streamtv-v28
+    gh run download RUN_ID --name STREAM-TV-APK --dir ~/streamtv-v28
+Het resultaat heet STREAM-TV.apk. Test deze eerst op één eigen toestel.
+
+LET OP BIJ VERSIE 2.7
+De oude APK is mogelijk met een andere, tijdelijke debug-sleutel ondertekend.
+Probeer 2.8 eerst normaal over 2.7 te installeren. Bij een handtekeningconflict
+is een eenmalige herinstallatie noodzakelijk en kunnen lokaal opgeslagen
+favorieten, bron en instellingen verloren gaan. Verwijder 2.7 daarom niet
+voordat je belangrijke gegevens hebt genoteerd. Vanaf een correct ondertekende
+2.8 moet iedere nieuwe versie dezelfde sleutel gebruiken.
+
+PUBLICEREN
+Na een succesvolle test, publiceer op GitHub Releases een normale (geen
+pre-release of draft) release met tag 2.8 en het bestand STREAM-TV.apk:
+    gh release create 2.8 ~/streamtv-v28/STREAM-TV.apk --title "STREAM TV 2.8" --notes "Vaste ondertekening en updatefunctie."
+De repository moet openbaar zijn voor automatische updatecontrole.
+Permanente link (na publicatie):
+https://github.com/mohamedelattabi/IptvAI/releases/latest/download/STREAM-TV.apk
+
+VOLGENDE UPDATE
+Verhoog in app/build.gradle versionCode (bijvoorbeeld 29), versionName (2.9),
+en MainActivity.VERSION (2.9). Bouw met dezelfde signing secrets.
+Publiceer een normale release met tag 2.9 en bestand STREAM-TV.apk.
+De reeds geïnstalleerde 2.8 toont de melding bij de volgende appstart.
+Klik Later om gewoon verder te kijken. Geen automatische stille installatie.
+
+Beperkingen: Android/Firmware kan externe installatie weigeren. Dit pakket
+is voor eigen APK-distributie, niet voor de Google Play Store-build.
+De metadata wordt via de publieke GitHub API gelezen. Bij een tijdelijke
+netwerkstoring blijft de app normaal werken; handmatige controle toont feedback.

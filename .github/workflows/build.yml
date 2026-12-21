@@ -1,20 +1,78 @@
-name: Build APK
-on: [workflow_dispatch, push]
+name: Build signed STREAM TV APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stream-tv-apk-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   apk:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-      - run: /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdkroot="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          manager="$(command -v sdkmanager || true)"
+          if [[ -z "$manager" ]]; then
+            manager="$(find "$sdkroot/cmdline-tools" -type f -name sdkmanager -print -quit 2>/dev/null || true)"
+          fi
+          if [[ -z "$manager" ]]; then
+            echo "::error::Android SDK manager was not found."
+            exit 1
+          fi
+          "$manager" 'platforms;android-35' 'build-tools;35.0.0'
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.11.1'
-      - run: gradle assembleDebug
+      - name: Restore private signing key
+        env:
+          STREAMTV_KEYSTORE_BASE64: ${{ secrets.STREAMTV_KEYSTORE_BASE64 }}
+          STREAMTV_KEYSTORE_PASSWORD: ${{ secrets.STREAMTV_KEYSTORE_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "$STREAMTV_KEYSTORE_BASE64" || -z "$STREAMTV_KEYSTORE_PASSWORD" ]]; then
+            echo "::error::Both STREAMTV_KEYSTORE_BASE64 and STREAMTV_KEYSTORE_PASSWORD must be configured in repository Actions secrets."
+            exit 1
+          fi
+          umask 077
+          printf '%s' "$STREAMTV_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/streamtv.p12"
+          test -s "$RUNNER_TEMP/streamtv.p12"
+      - name: Build signed release
+        env:
+          STREAMTV_KEYSTORE_PATH: ${{ runner.temp }}/streamtv.p12
+          STREAMTV_KEYSTORE_PASSWORD: ${{ secrets.STREAMTV_KEYSTORE_PASSWORD }}
+        run: gradle --no-daemon assembleRelease
+      - name: Verify APK and stage artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          cp app/build/outputs/apk/release/app-release.apk dist/STREAM-TV.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs dist/STREAM-TV.apk
+          test -s dist/STREAM-TV.apk
       - uses: actions/upload-artifact@v4
         with:
           name: STREAM-TV-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: dist/STREAM-TV.apk
+          if-no-files-found: error
+      - name: Remove private key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/streamtv.p12"
