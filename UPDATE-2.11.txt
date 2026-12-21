@@ -1,0 +1,53 @@
+STREAM TV 2.11 — update voor bestaande, ondertekende v2.10
+=========================================================
+- Bij Alles bekijken op de favoriete Live TV-, Series- en Films-rij wordt de
+  volledige zichtbare catalogus in de groep Alles geopend, niet Favorieten.
+  Alles bekijken bij een eigen vastgepinde rubriek opent die specifieke groep.
+  Verborgen groepen blijven verborgen; de groep Favorieten blijft in de zijbalk.
+- D-pad op Home: van een kaart omhoog naar Alles bekijken van dezelfde rij.
+  Nogmaals omhoog naar de meest linkse kaart van de vorige rij. Omgekeerd
+  gaat omlaag van Alles bekijken naar de eerste kaart. Lege rijen hebben alleen
+  de knop Alles bekijken als focusstop. Kijk live / Verder kijken en het menu
+  zijn bereikbaar via omhoog. Links van de eerste kaart en rechts van de laatste
+  kaart blijven eveneens sneltoetsen naar Alles bekijken.
+- Met Terug uit een catalogus wordt de laatst geselecteerde positie op Home
+  hersteld indien die nog zichtbaar is.
+- Opgefriste native UI: donker grafiet/blauw, rood accent, contrastrijke
+  focusranden, compactere header, duidelijke titels en gelijkmatige kaarten,
+  verbeterde hero met artwork rechts en voldoende leescontrast links.
+  De Info-knop is niet teruggezet. Film- en seriedetails blijven via de catalogus.
+- De lokale cataloguscache, taalkeuze, live-herverbinding, favorieten, Xtream-login
+  en ondertekende updatefunctie van vorige versies zijn behouden.
+- Geen wijzigingen in Supabase, signing secrets of workflow. versionCode 31,
+  versionName 2.11. Dit ZIP pakket bevat broncodewijzigingen, geen losse APK.
+
+UPLOAD (Termux)
+    cd ~/IptvAI &&
+    unzip -o ~/storage/downloads/STREAM-TV-v2.11-update.zip &&
+    git add app/build.gradle app/src/main/java/be/streamtv/player/MainActivity.java app/src/main/java/be/streamtv/player/HomeNavigation.java UPDATE-2.11.txt &&
+    git commit -m "STREAM TV 2.11 home navigation and design" && git push
+
+Wacht tot de nieuwe build groen is:
+    gh run list --limit 3
+Download uitsluitend het geslaagde artifact van de huidige commit. Als er geen
+succesvolle run is, stopt dit commando en wordt GEEN oudere APK gedownload.
+    cd ~/IptvAI
+    RUN_ID=$(gh run list --workflow build.yml --commit "$(git rev-parse HEAD)" --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+    test -n "$RUN_ID" && gh run download "$RUN_ID" -n STREAM-TV-APK -D ~/storage/downloads/STREAM-TV-v2.11
+
+TEST: installeer de nieuwe APK eerst op hetzelfde ondertekende v2.10-pakket
+op je gsm. Controleer v2.11 rechtsboven. Test Alles bekijken bij favorieten en
+vastgepinde groepen; de zijbalk moet respectievelijk Alles of die groep tonen.
+Test de D-pad (ook rechts op een rij, lege rijen, Terug en Kijk live) op je TV.
+Controleer of vormgeving, tekst, focus en artwork goed passen op je scherm.
+
+PUBLICEREN PAS NA TEST
+    gh release create 2.11 ~/storage/downloads/STREAM-TV-v2.11/STREAM-TV.apk --target "$(git rev-parse HEAD)" --title "STREAM TV v2.11" --notes "Vlottere Home-navigatie en vernieuwde vormgeving" --latest
+
+De ondertekende v2.10 controleert daarna de GitHub-release bij appstart of via
+App updaten. Dezelfde keystore is noodzakelijk. Bij een nog lopende build niet
+publiceren.
+
+Validatie: Java syntax en 14 bewegingen in de gesimuleerde focusnavigatie plus
+versievergelijking getest. De echte Gradle-build en visuele afstandsbediening-
+controle op Android TV gebeuren via GitHub en je toestel.

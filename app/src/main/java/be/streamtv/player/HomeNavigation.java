@@ -34,10 +34,15 @@ final class HomeNavigation {
             }
         }
     }
+    static void appendShelf(List<Row> rows,View more,List<View> tiles){
+        rows.add(new Row(more));
+        if(!tiles.isEmpty()){Row cards=new Row(tiles.get(0));for(View tile:tiles)cards.add(tile);rows.add(cards);}
+        wireShelf(more,tiles);
+    }
     static void wireShelf(View more,List<View> tiles){
         id(more);if(tiles.isEmpty())return;
         for(View v:tiles)id(v);
-        // The header remains reachable without becoming an obligatory stop in vertical navigation.
+        // Horizontal shortcuts remain available; the header is now its own vertical stop.
         for(int i=0;i<tiles.size();i++){
             View v=tiles.get(i);v.setNextFocusLeftId(i==0?more.getId():tiles.get(i-1).getId());
             v.setNextFocusRightId(i+1<tiles.size()?tiles.get(i+1).getId():more.getId());
